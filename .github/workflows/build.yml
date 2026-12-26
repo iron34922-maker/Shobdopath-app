@@ -34,14 +34,15 @@ jobs:
           npx cap add android
           npx cap sync
 
-      - name: Build Debug APK
+      - name: Generate Release Keystore and Build Signed APK
         run: |
           cd android
+          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias shobdopath -storepass shobdopath123 -keypass shobdopath123 -dname "CN=ShobdoPath, OU=App, O=ShobdoPath, L=Dhaka, S=Dhaka, C=BD"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease -Pandroid.injected.signing.store.file="$(pwd)/release.jks" -Pandroid.injected.signing.store.password=shobdopath123 -Pandroid.injected.signing.key.alias=shobdopath -Pandroid.injected.signing.key.password=shobdopath123
 
-      - name: Upload APK file
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShobdoPath-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ShobdoPath-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
