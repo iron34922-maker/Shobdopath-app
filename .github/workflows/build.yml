@@ -30,25 +30,7 @@ jobs:
 
       - name: Enable Native Android Text-to-Speech
         run: |
-          python3 - << 'PY'
-          p = "www/index.html"
-          s = open(p, "r", encoding="utf-8").read()
-          anchor = 'if (quizBtn) quizBtn.textContent = "🔊 Playing...";'
-          tts_code = '''if (quizBtn) quizBtn.textContent = "🔊 Playing...";
-              try {
-                const tts = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-                if (tts && typeof tts.speak === "function") {
-                  await tts.speak({ text: word, lang: "en-US", rate: 0.9, pitch: 1.0, volume: 1.0 });
-                  setTimeout(restore, 300);
-                  return;
-                }
-              } catch (e) {}'''
-          if "Capacitor.Plugins.TextToSpeech" not in s and anchor in s:
-              s = s.replace(anchor, tts_code, 1)
-          s = s.replace('(audio blocked in preview)', '(check phone Text-to-Speech setting)')
-          open(p, "w", encoding="utf-8").write(s)
-          print("TTS patch applied!")
-          PY
+          node -e "const fs=require('fs');let s=fs.readFileSync('www/index.html','utf8');const a='if (quizBtn) quizBtn.textContent = \"🔊 Playing...\";';const t=a+' try{const p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TextToSpeech;if(p&&p.speak){await p.speak({text:word,lang:\"en-US\",rate:0.9,pitch:1.0,volume:1.0});setTimeout(restore,300);return;}}catch(e){}';if(!s.includes('TextToSpeech')&&s.includes(a))s=s.replace(a,t);s=s.replace('(audio blocked in preview)','(check phone Text-to-Speech)');fs.writeFileSync('www/index.html',s);console.log('TTS patched OK');"
 
       - name: Install Capacitor, TTS Plugin and add Android
         run: |
