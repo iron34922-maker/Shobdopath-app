@@ -28,9 +28,32 @@ jobs:
           mkdir -p www
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
 
-      - name: Install Capacitor and add Android
+      - name: Enable Native Android Text-to-Speech
+        run: |
+          python3 - << 'PY'
+          p = "www/index.html"
+          s = open(p, "r", encoding="utf-8").read()
+          anchor = 'if (quizBtn) quizBtn.textContent = "🔊 Playing...";'
+          tts_code = '''if (quizBtn) quizBtn.textContent = "🔊 Playing...";
+              try {
+                const tts = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+                if (tts && typeof tts.speak === "function") {
+                  await tts.speak({ text: word, lang: "en-US", rate: 0.9, pitch: 1.0, volume: 1.0 });
+                  setTimeout(restore, 300);
+                  return;
+                }
+              } catch (e) {}'''
+          if "Capacitor.Plugins.TextToSpeech" not in s and anchor in s:
+              s = s.replace(anchor, tts_code, 1)
+          s = s.replace('(audio blocked in preview)', '(check phone Text-to-Speech setting)')
+          open(p, "w", encoding="utf-8").write(s)
+          print("TTS patch applied!")
+          PY
+
+      - name: Install Capacitor, TTS Plugin and add Android
         run: |
           npm install
+          npm install @capacitor-community/text-to-speech@^7.0.0
           npx cap add android
           npx cap sync
 
