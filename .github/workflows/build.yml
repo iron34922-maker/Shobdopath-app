@@ -35,7 +35,6 @@ jobs:
       - name: Install Capacitor, TTS Plugin and add Android
         run: |
           npm install
-          npm install @capacitor-community/text-to-speech@^7.0.0
           npx cap add android
           npx cap sync
 
